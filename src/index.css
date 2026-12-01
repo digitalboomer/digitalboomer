@@ -362,6 +362,11 @@ html.high-contrast textarea::placeholder {
 }
 
 /* Short confirmation directly on the spot that was tapped */
+/* "Tap here": the words are drawn by CSS, so they are not read as part of the button name (WCAG 2.5.3). */
+.practice-tip::after {
+  content: attr(data-tip);
+}
+
 .practice-correct {
   z-index: 3;
   box-shadow: 0 0 0 3px #ffffff, 0 0 0 7px #176b68 !important;
@@ -451,9 +456,10 @@ input:not([type="checkbox"], [type="radio"], .phone-sim *) {
   animation: page-enter 0.22s ease-out;
 }
 
+/* Movement only, no fading: text must never be shown semi-transparent, not even for a moment (WCAG 1.4.3). */
 @keyframes page-enter {
-  from { opacity: 0.2; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
+  from { transform: translateY(6px); }
+  to { transform: none; }
 }
 
 /* Links are always underlined */
@@ -574,8 +580,8 @@ select:disabled {
 }
 
 @keyframes celebration-in {
-  from { transform: translateY(12px); opacity: 0; }
-  to { transform: none; opacity: 1; }
+  from { transform: translateY(12px); }
+  to { transform: none; }
 }
 
 @keyframes celebration-badge {

@@ -8,9 +8,12 @@ import { PracticeContext, PracticeTap } from '../PracticeTap';
 import { Avatar, FlowersPhoto, PHOTOS, PhoneKeyboard, StatusBar, clockTime, BackGlyph } from '../PhoneParts';
 import { playReceived } from '../../../utils/feedback';
 import type { PracticeScreenProps } from '../practiceScreens';
+import { readable } from '../../../utils/contrast';
 import { APP_STYLES, appStyle, blockFlow, viewId, type AppId, type AppStyle, type BlockFlow, type ComposerSlot } from './apps';
 
 const iconBtn = 'flex items-center justify-center rounded-full shrink-0';
+/** Apple's system blue (#007AFF) is 4.0:1 on white; this slightly darker blue reaches 4.5:1 for text (WCAG 1.4.3). */
+const IOS_BLUE_TEXT = '#0066D6';
 type L = Record<string, string>;
 
 const NAV_ICONS = { chat: MessageCircle, updates: CircleDashed, people: Users, phone: Phone, story: Play, bell: Bell, menu: MenuIcon, home: House, news: Newspaper, calendar: Calendar, more: MoreHorizontal, discover: Compass, user: User, wallet: Wallet };
@@ -23,13 +26,15 @@ const People: React.FC<{ app: AppStyle; name: string; color: string; size?: numb
   ) : <Avatar name={name} color={color} size={size}>{children}</Avatar>
 );
 
-const BottomNav: React.FC<{ app: AppStyle; lang: string; active?: number }> = ({ app, lang, active = 0 }) => (
-  <div aria-hidden="true" className="flex shrink-0 pt-1.5 pb-1 border-t" style={{ borderColor: app.border, background: app.dark ? '#1E1F22' : app.bg === '#EDEDED' ? '#F7F7F7' : '#FFFFFF', color: app.subText }}>
+const BottomNav: React.FC<{ app: AppStyle; lang: string; active?: number }> = ({ app, lang, active = 0 }) => {
+  const navBg = app.dark ? '#1E1F22' : app.bg === '#EDEDED' ? '#F7F7F7' : '#FFFFFF';
+  return (
+  <div aria-hidden="true" className="flex shrink-0 pt-1.5 pb-1 border-t" style={{ borderColor: app.border, background: navBg, color: app.subText }}>
     {app.bottomNav.map((item, i) => {
       const Glyph = NAV_ICONS[item.icon];
       const on = i === active;
       return (
-        <span key={item.en} className="flex-1 min-w-0 flex flex-col items-center text-[0.68rem] leading-tight" style={on ? { color: app.dark ? '#FFFFFF' : app.accent === '#25D366' ? '#111B21' : app.accent, fontWeight: 700 } : undefined}>
+        <span key={item.en} className="flex-1 min-w-0 flex flex-col items-center text-[0.68rem] leading-tight" style={on ? { color: app.dark ? '#FFFFFF' : app.accent === '#25D366' ? '#111B21' : readable(app.accent, navBg), fontWeight: 700 } : undefined}>
           <span className="px-3 py-0.5 rounded-full" style={on && app.fab === 'chat-plus' && !app.dark ? { background: '#D9FDD3' } : undefined}>
             <Glyph size={20} fill={on && item.icon === 'chat' ? 'currentColor' : 'none'} />
           </span>
@@ -38,7 +43,8 @@ const BottomNav: React.FC<{ app: AppStyle; lang: string; active?: number }> = ({
       );
     })}
   </div>
-);
+  );
+};
 
 /** The part above the chats: this is where the apps differ most. */
 const ListTop: React.FC<{ id: AppId; app: AppStyle; labels: L }> = ({ id, app, labels }) => {
@@ -57,14 +63,14 @@ const ListTop: React.FC<{ id: AppId; app: AppStyle; labels: L }> = ({ id, app, l
     return (
       <div style={{ background: '#FFFFFF', color: '#000000' }}>
         <div className="flex items-center px-2">
-          <span aria-hidden="true" className="flex-1 text-[1rem]" style={{ color: id === 'whatsapp' ? '#000000' : app.accent }}>{labels.edit}</span>
+          <span aria-hidden="true" className="flex-1 text-[1rem]" style={{ color: id === 'whatsapp' ? '#000000' : readable(app.accent, '#FFFFFF') }}>{labels.edit}</span>
           {id === 'whatsapp' && <span aria-hidden="true" className="w-11 h-11 flex items-center justify-center"><Camera size={22} /></span>}
           <PracticeTap id="new-chat" label={labels.newChat} pointer="below-right" className={iconBtn} style={{ color: id === 'whatsapp' ? '#000000' : app.accent, background: id === 'whatsapp' ? '#25D366' : undefined, width: id === 'whatsapp' ? 34 : undefined, minWidth: id === 'whatsapp' ? 34 : undefined, height: id === 'whatsapp' ? 34 : undefined, minHeight: id === 'whatsapp' ? 34 : undefined, margin: id === 'whatsapp' ? 5 : undefined }}>
             {id === 'whatsapp' ? <Plus size={20} aria-hidden="true" /> : <SquarePen size={22} aria-hidden="true" />}
           </PracticeTap>
         </div>
         <h3 className="px-3 text-[1.9rem] font-bold leading-tight">{title}</h3>
-        <div className="mx-2 my-1.5"><PracticeTap id="search" label={labels.search} className="w-full rounded-xl flex items-center gap-2 px-3 text-left text-[0.95rem]" style={{ background: '#EFEFF0', color: '#8A8A8E' }}><Search size={18} aria-hidden="true" />{labels.search}</PracticeTap></div>
+        <div className="mx-2 my-1.5"><PracticeTap id="search" label={labels.search} className="w-full rounded-xl flex items-center gap-2 px-3 text-left text-[0.95rem]" style={{ background: '#EFEFF0', color: readable('#8A8A8E', '#EFEFF0') }}><Search size={18} aria-hidden="true" />{labels.search}</PracticeTap></div>
         {id === 'whatsapp' && chips(labels.chipsWa.split('|'), '#D9FDD3', '#0B6B3A')}
       </div>
     );
@@ -79,7 +85,7 @@ const ListTop: React.FC<{ id: AppId; app: AppStyle; labels: L }> = ({ id, app, l
             <span aria-hidden="true" className="w-11 h-11 flex items-center justify-center" style={{ color: '#111B21' }}><Camera size={22} /></span>
             {menu}
           </div>
-          <div className="mx-2 mb-2">{<PracticeTap id="search" label={labels.search} className="w-full rounded-full flex items-center gap-2 px-3 text-left text-[0.95rem]" style={{ background: '#F0F2F5', color: '#667781' }}><Search size={18} aria-hidden="true" />{labels.search}</PracticeTap>}</div>
+          <div className="mx-2 mb-2">{<PracticeTap id="search" label={labels.search} className="w-full rounded-full flex items-center gap-2 px-3 text-left text-[0.95rem]" style={{ background: '#F0F2F5', color: readable('#667781', '#F0F2F5') }}><Search size={18} aria-hidden="true" />{labels.search}</PracticeTap>}</div>
           {chips(labels.chipsWa.split('|'), '#D9FDD3', '#0B6B3A')}
         </div>
       );
@@ -94,13 +100,13 @@ const ListTop: React.FC<{ id: AppId; app: AppStyle; labels: L }> = ({ id, app, l
       );
     case 'telegram':
       return (
-        <div style={{ background: '#517DA2', color: '#FFFFFF' }}>
+        <div style={{ background: '#4A7599', color: '#FFFFFF' }}>
           <div className="flex items-center gap-1 px-1">
             <h3 className="flex-1 pl-2 text-[1.3rem] font-bold">Telegram</h3>
             {search()}
           </div>
           <div aria-hidden="true" className="flex gap-5 px-4 text-[0.9rem] font-bold">
-            {labels.tabsTg.split('|').map((tab, i) => <span key={tab} className="pb-1.5" style={i === 0 ? { borderBottom: '3px solid #FFFFFF' } : { opacity: 0.75 }}>{tab}</span>)}
+            {labels.tabsTg.split('|').map((tab, i) => <span key={tab} className={i === 0 ? 'pb-1.5' : 'pb-1.5 font-normal'} style={i === 0 ? { borderBottom: '3px solid #FFFFFF' } : undefined}>{tab}</span>)}
           </div>
         </div>
       );
@@ -112,7 +118,7 @@ const ListTop: React.FC<{ id: AppId; app: AppStyle; labels: L }> = ({ id, app, l
             <h3 className="flex-1 text-[1.5rem] font-bold" style={{ color: '#0A7CFF' }}>messenger</h3>
             <PracticeTap id="new-chat" label={labels.newChat} className={iconBtn}><Pencil size={22} aria-hidden="true" /></PracticeTap>
           </div>
-          <div className="mx-2 mb-2"><PracticeTap id="search" label={labels.search} className="w-full rounded-full flex items-center gap-2 px-3 text-left text-[0.95rem]" style={{ background: '#F0F0F0', color: '#65676B' }}><Search size={18} aria-hidden="true" />{labels.search}</PracticeTap></div>
+          <div className="mx-2 mb-2"><PracticeTap id="search" label={labels.search} className="w-full rounded-full flex items-center gap-2 px-3 text-left text-[0.95rem]" style={{ background: '#F0F0F0', color: readable('#65676B', '#F0F0F0') }}><Search size={18} aria-hidden="true" />{labels.search}</PracticeTap></div>
           <div aria-hidden="true" className="flex gap-3 px-3 pb-2 overflow-hidden text-[0.72rem] text-center" style={{ color: '#65676B' }}>
             <span><span className="w-12 h-12 rounded-full flex items-center justify-center mb-0.5" style={{ background: '#F0F0F0', color: '#050505' }}><Plus size={22} /></span>{labels.createStory}</span>
             {[['Anna', '#C0689B'], ['Peter', '#7E9B5D'], ['Eva', '#D08A4E'], ['Karl', '#6D8AA8']].map(([n, c]) => (
@@ -129,11 +135,11 @@ const ListTop: React.FC<{ id: AppId; app: AppStyle; labels: L }> = ({ id, app, l
       return (
         <div className="px-2 pb-2" style={{ background: '#FFFFFF', color: '#000000' }}>
           <div className="flex items-center justify-between">
-            <span aria-hidden="true" className="px-2 text-[1.05rem]" style={{ color: '#007AFF' }}>{labels.edit}</span>
-            <PracticeTap id="new-chat" label={labels.newChat} className={iconBtn} style={{ color: '#007AFF' }}><SquarePen size={24} aria-hidden="true" /></PracticeTap>
+            <span aria-hidden="true" className="px-2 text-[1.05rem]" style={{ color: IOS_BLUE_TEXT }}>{labels.edit}</span>
+            <PracticeTap id="new-chat" label={labels.newChat} className={iconBtn} style={{ color: IOS_BLUE_TEXT }}><SquarePen size={24} aria-hidden="true" /></PracticeTap>
           </div>
           <h3 className="px-2 text-[2rem] font-bold leading-tight">{labels.messagesTitle}</h3>
-          <PracticeTap id="search" label={labels.search} className="w-full rounded-xl flex items-center gap-2 px-2 mt-1 text-left text-[1rem]" style={{ background: '#E9E9EB', color: '#6C6C70' }}><Search size={17} aria-hidden="true" />{labels.search}</PracticeTap>
+          <PracticeTap id="search" label={labels.search} className="w-full rounded-xl flex items-center gap-2 px-2 mt-1 text-left text-[1rem]" style={{ background: '#E9E9EB', color: readable('#6C6C70', '#E9E9EB') }}><Search size={17} aria-hidden="true" />{labels.search}</PracticeTap>
         </div>
       );
     case 'sms':
@@ -155,13 +161,13 @@ const ListTop: React.FC<{ id: AppId; app: AppStyle; labels: L }> = ({ id, app, l
             {menu}
           </div>
           <div aria-hidden="true" className="flex text-[0.85rem] font-bold text-center">
-            {labels.tabsThreema.split('|').map((tab, i) => <span key={tab} className="flex-1 pb-1.5" style={i === 1 ? { borderBottom: '3px solid #05A63F' } : { opacity: 0.7 }}>{tab}</span>)}
+            {labels.tabsThreema.split('|').map((tab, i) => <span key={tab} className="flex-1 pb-1.5" style={i === 1 ? { borderBottom: '3px solid #05A63F' } : { color: '#BDBDBD' }}>{tab}</span>)}
           </div>
         </div>
       );
     case 'viber':
       return (
-        <div className="flex items-center gap-1 px-2" style={{ background: '#7360F2', color: '#FFFFFF' }}>
+        <div className="flex items-center gap-1 px-2" style={{ background: '#6D59EC', color: '#FFFFFF' }}>
           <h3 className="flex-1 text-[1.3rem] font-bold">Viber</h3>
           {search()}
           <span aria-hidden="true" className="w-11 h-11 flex items-center justify-center"><Camera size={22} /></span>
@@ -219,7 +225,8 @@ const ChatList: React.FC<{ id: AppId; app: AppStyle; labels: L; lang: string; to
     { id: 'chat-anna', name: labels.anna, last: labels.annaLast, when: labels.yesterday, unread: 0, color: '#C0689B' },
     { id: 'chat-club', name: labels.club, last: labels.clubLast, when: labels.yesterday, unread: 0, color: '#7E9B5D' },
   ];
-  const unreadColor = id === 'whatsapp' ? '#1DAA61' : app.accent;
+  // The apps' own colours, darkened where needed so the small time stays readable (WCAG 1.4.3).
+  const unreadColor = readable(id === 'whatsapp' ? '#1DAA61' : app.accent, app.bg);
 
   return (
     <div className="flex flex-col flex-1 min-h-0" style={{ background: app.bg, color: app.text }}>
@@ -301,12 +308,12 @@ const ChatHeader: React.FC<{ id: AppId; app: AppStyle; labels: L; interactive: b
   if (app.ios) {
     return (
       <div className="flex items-center px-1 py-1 shrink-0 border-b" style={{ background: app.chatHeaderBg, color, borderColor: app.border }}>
-        <span style={{ color: '#007AFF' }}>{back}</span>
+        <span style={{ color: IOS_BLUE_TEXT }}>{back}</span>
         {tappable(<>
           <Avatar name={title} color="#A2A5AD" size={36}>{face(19)}</Avatar>
           <span className="text-[0.78rem] truncate flex items-center">{title}<ChevronRight size={12} aria-hidden="true" /></span>
         </>, 'flex-1 flex flex-col items-center min-w-0')}
-        <span className="w-11 flex justify-center" style={{ color: '#007AFF' }}>{interactive && <PracticeTap id="voice-call" label={labels.voiceCall} className={iconBtn}><Video size={23} aria-hidden="true" /></PracticeTap>}</span>
+        <span className="w-11 flex justify-center" style={{ color: IOS_BLUE_TEXT }}>{interactive && <PracticeTap id="voice-call" label={labels.voiceCall} className={iconBtn}><Video size={23} aria-hidden="true" /></PracticeTap>}</span>
       </div>
     );
   }
@@ -338,7 +345,7 @@ const ChatHeader: React.FC<{ id: AppId; app: AppStyle; labels: L; interactive: b
         <Avatar name={title} color={person ? '#8A8D91' : '#6D8AA8'} size={36}>{face(19)}</Avatar>
         <span className="flex-1 min-w-0 pl-1 block">
           <span className="block text-[1.03rem] font-bold truncate leading-tight">{title}</span>
-          <span className="block text-[0.74rem] truncate leading-tight" style={{ opacity: 0.85 }}>{subtitle ?? labels.members}</span>
+          <span className="block text-[0.74rem] truncate leading-tight">{subtitle ?? labels.members}</span>
         </span>
       </>, 'flex-1 min-w-0 flex items-center gap-1 text-left')}
       <span className="flex" style={id === 'messenger' ? { color: app.accent } : undefined}>
@@ -392,7 +399,7 @@ const Message: React.FC<{ app: AppStyle; out?: boolean; sender?: string; color?:
       className={`max-w-full px-2.5 py-1.5 ${bubbleCorners(app, !!out)}`}
       style={{ background: out ? app.bubbleOut : app.bubbleIn, color: out ? app.bubbleOutText : app.bubbleInText, boxShadow: app.bubbleIn === '#FFFFFF' && app.bubble !== 'square' ? '0 1px 1px rgba(0,0,0,0.13)' : undefined }}
     >
-      {sender && !out && (!app.showAvatarInChat || app.bubble === 'teams') && <p className="text-[0.8rem] font-bold" style={{ color }}>{sender}</p>}
+      {sender && !out && (!app.showAvatarInChat || app.bubble === 'teams') && <p className="text-[0.8rem] font-bold" style={{ color: readable(color, app.bubbleIn) }}>{sender}</p>}
       <div className="text-[1rem] leading-snug break-words">{children}</div>
       {app.bubble !== 'round' && <Meta app={app} time={time} stage={stage} onOut={out} />}
       {app.bubble === 'round' && out && app.status === 'circle' && <Meta app={app} time={time} stage={stage} onOut />}
@@ -403,7 +410,7 @@ const Message: React.FC<{ app: AppStyle; out?: boolean; sender?: string; color?:
       {app.showAvatarInChat && !out && <People app={app} name={sender ?? ''} color={color} size={30} />}
       {app.showAvatarInChat && out && app.avatarSquare && <People app={app} name="S" color="#576B95" size={30}><User size={16} aria-hidden="true" /></People>}
       <div className="min-w-0">
-        {sender && !out && app.showAvatarInChat && app.bubble !== 'teams' && <p className="text-[0.74rem] pl-1" style={{ color: app.dark ? app.subText : app.wallpaper === '#8CABD9' ? '#FFFFFF' : app.subText }}>{sender}</p>}
+        {sender && !out && app.showAvatarInChat && app.bubble !== 'teams' && <p className="text-[0.74rem] pl-1" style={{ color: app.dark ? app.subText : app.wallpaper === '#8CABD9' ? '#1B2733' : app.subText }}>{sender}</p>}
         {body}
       </div>
     </div>
@@ -455,7 +462,7 @@ const Composer: React.FC<{ id: AppId; app: AppStyle; labels: L; typing: boolean;
             id="message-field"
             label={labels.field || labels.messageWord}
             className="flex-1 min-w-0 px-2 text-left text-[1rem] truncate"
-            style={{ color: typed ? (app.dark ? '#F2F3F5' : '#111B21') : app.dark ? '#949BA4' : '#667781' }}
+            style={{ color: typed ? (app.dark ? '#F2F3F5' : '#111B21') : app.dark ? '#949BA4' : readable('#667781', app.fieldBg === 'transparent' ? '#FFFFFF' : app.fieldBg) }}
           >
             {inlinePhoto ? (
               <span className="flex items-center gap-2 py-1">
@@ -549,7 +556,7 @@ const Chat: React.FC<{ id: AppId; app: AppStyle; labels: L; screen: string; isDo
           <span className="self-center text-center px-3 py-1 rounded-lg text-[0.85rem] sim-fade" style={{ background: app.dark ? '#1E1F22' : '#FFFFFFCC', color: app.subText }}>{labels.groupCreated}</span>
         ) : (
           <>
-            <span className="self-center px-3 py-0.5 rounded-lg text-[0.74rem] mb-1" style={{ background: app.bubble === 'tail' ? '#FFFFFFCC' : 'transparent', color: app.wallpaper === '#8CABD9' ? '#FFFFFF' : app.subText }}>
+            <span className="self-center px-3 py-0.5 rounded-lg text-[0.74rem] mb-1" style={{ background: app.bubble === 'tail' ? '#FFFFFFCC' : 'transparent', color: app.wallpaper === '#8CABD9' ? '#1B2733' : app.subText }}>
               {labels.today}
             </span>
             {annaMsg}
@@ -593,7 +600,7 @@ const Chat: React.FC<{ id: AppId; app: AppStyle; labels: L; screen: string; isDo
             <Video size={18} aria-hidden="true" /> {labels.callEnded}
           </span>
         )}
-        {answers && app.status === 'text' && <span className="self-end text-[0.74rem]" style={{ color: app.wallpaper === '#8CABD9' ? '#FFFFFF' : app.subText }}>{statusLabel}</span>}
+        {answers && app.status === 'text' && <span className="self-end text-[0.74rem]" style={{ color: app.wallpaper === '#8CABD9' ? '#1B2733' : app.subText }}>{statusLabel}</span>}
         {answers && stage === 3 && (
           <span className="sim-typing self-start px-3 py-2.5 rounded-2xl" style={{ background: app.bubble === 'flat' ? '#1E1F22' : app.bubbleIn }} aria-label={labels.isTyping} role="status">
             <span /><span /><span />
@@ -742,7 +749,7 @@ const BlockChat: React.FC<{ flow: BlockFlow; id: AppId; app: AppStyle; labels: L
         {flow === 'apple' && !done && (
           <p className="self-center text-center text-[0.8rem] px-2" style={{ color: app.subText }}>
             {labels.bkBanner}{' '}
-            <PracticeTap id="bk-report-spam" label={labels.bkReportSpam} className="inline-flex min-h-0 min-w-0 font-bold" style={{ color: '#007AFF' }}>{labels.bkReportSpam}</PracticeTap>
+            <PracticeTap id="bk-report-spam" label={labels.bkReportSpam} className="inline-flex min-h-0 min-w-0 font-bold" style={{ color: IOS_BLUE_TEXT }}>{labels.bkReportSpam}</PracticeTap>
           </p>
         )}
         {done && (
@@ -847,7 +854,7 @@ const BlockScreens: React.FC<{ flow: BlockFlow; screen: string; isDone: boolean;
               {[['voice-call', labels.bkCall, Phone], ['video-call', labels.bkFaceTime, Video], ['bk-info', labels.bkInfo, Info]].map(([tapId, label, Icon]) => {
                 const Glyph = Icon as typeof Phone;
                 return (
-                  <PracticeTap key={tapId as string} id={tapId as string} label={label as string} pointer={tapId === 'bk-info' ? 'below-right' : undefined} className="flex flex-col items-center gap-0.5 rounded-xl px-1 text-[0.75rem]" style={{ color: '#007AFF' }}>
+                  <PracticeTap key={tapId as string} id={tapId as string} label={label as string} pointer={tapId === 'bk-info' ? 'below-right' : undefined} className="flex flex-col items-center gap-0.5 rounded-xl px-1 text-[0.75rem]" style={{ color: IOS_BLUE_TEXT }}>
                     <span aria-hidden="true" className="w-11 h-11 rounded-full flex items-center justify-center" style={{ background: '#E9E9EB' }}><Glyph size={20} /></span>
                     {label as string}
                   </PracticeTap>
@@ -864,14 +871,14 @@ const BlockScreens: React.FC<{ flow: BlockFlow; screen: string; isDone: boolean;
       if (flow === 'apple') {
         return (
           <div className="flex flex-col flex-1 min-h-0 overflow-hidden" style={{ background: '#F2F2F7', color: '#000000' }}>
-            <div className="flex items-center px-1 shrink-0"><span aria-hidden="true" className="w-11 h-11 flex items-center justify-center" style={{ color: '#007AFF' }}><ChevronLeft size={26} /></span></div>
+            <div className="flex items-center px-1 shrink-0"><span aria-hidden="true" className="w-11 h-11 flex items-center justify-center" style={{ color: IOS_BLUE_TEXT }}><ChevronLeft size={26} /></span></div>
             <div className="flex flex-col items-center gap-1 pb-3">
               <Avatar name={labels.strangerNumber} color="#A2A5AD" size={72}><User size={36} aria-hidden="true" /></Avatar>
               <span className="text-[1.3rem] font-bold">{labels.strangerNumber}</span>
             </div>
             <div className="mx-3 rounded-xl overflow-hidden flex flex-col" style={{ background: '#FFFFFF' }}>
-              <PracticeTap id="bk-row" label={labels.bkRow1} className="w-full px-3 text-left text-[1rem] border-b" style={{ color: '#007AFF', borderColor: '#E5E5EA' }}>{labels.bkRow1}</PracticeTap>
-              <span aria-hidden="true" className="px-3 py-2.5 text-[1rem]" style={{ color: '#007AFF' }}>{labels.bkRow2}</span>
+              <PracticeTap id="bk-row" label={labels.bkRow1} className="w-full px-3 text-left text-[1rem] border-b" style={{ color: IOS_BLUE_TEXT, borderColor: '#E5E5EA' }}>{labels.bkRow1}</PracticeTap>
+              <span aria-hidden="true" className="px-3 py-2.5 text-[1rem]" style={{ color: IOS_BLUE_TEXT }}>{labels.bkRow2}</span>
             </div>
             <div className="mx-3 mt-3 rounded-xl overflow-hidden" style={{ background: '#FFFFFF' }}>
               <PracticeTap id="bk-block" label={labels.bkBlockContact} pointer="above-left" className="w-full px-3 text-left text-[1rem]" style={{ color: '#FF3B30' }}>{labels.bkBlockContact}</PracticeTap>
@@ -1002,10 +1009,10 @@ const BlockScreens: React.FC<{ flow: BlockFlow; screen: string; isDone: boolean;
           <div className="flex flex-col flex-1 min-h-0 relative" style={{ background: '#F2F2F7' }}>
             <div className="absolute inset-0 flex flex-col justify-end p-2 gap-2" style={{ background: 'rgba(0,0,0,0.35)', zIndex: 5 }}>
               <div className="sim-fade rounded-2xl overflow-hidden flex flex-col" style={{ background: '#FFFFFF' }}>
-                <p className="text-center text-[0.85rem] px-3 py-2.5 border-b" style={{ color: '#8E8E93', borderColor: '#E5E5EA' }}>{labels.bkBody}</p>
+                <p className="text-center text-[0.85rem] px-3 py-2.5 border-b" style={{ color: '#6C6C70', borderColor: '#E5E5EA' }}>{labels.bkBody}</p>
                 <PracticeTap id="block-ok" label={labels.bkOk} pointer="above-right" className="w-full text-center text-[1.05rem]" style={{ color: '#FF3B30' }}>{labels.bkOk}</PracticeTap>
               </div>
-              <PracticeTap id="block-cancel" label={labels.cancelWord} className="sim-fade w-full rounded-2xl text-center text-[1.05rem] font-bold" style={{ background: '#FFFFFF', color: '#007AFF' }}>{labels.cancelWord}</PracticeTap>
+              <PracticeTap id="block-cancel" label={labels.cancelWord} className="sim-fade w-full rounded-2xl text-center text-[1.05rem] font-bold" style={{ background: '#FFFFFF', color: IOS_BLUE_TEXT }}>{labels.cancelWord}</PracticeTap>
             </div>
           </div>
         );
@@ -1049,8 +1056,8 @@ const Recording: React.FC<{ id: AppId; app: AppStyle; labels: L }> = ({ id, app,
       <ChatHeader id={id} app={app} labels={labels} interactive={false} title={labels.family} />
       <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-2 p-3 text-center">
         <Mic size={44} aria-hidden="true" style={{ color: '#EA0038' }} />
-        <p role="status" className="text-[1.2rem] font-bold" style={{ color: app.wallpaper === '#8CABD9' || app.dark ? '#FFFFFF' : '#111B21' }}>0:{String(seconds).padStart(2, '0')}</p>
-        <p className="text-[0.9rem]" style={{ color: app.wallpaper === '#8CABD9' || app.dark ? '#FFFFFF' : '#111B21' }}>{labels.recordingNote}</p>
+        <p role="status" className="text-[1.2rem] font-bold" style={{ color: app.dark ? '#FFFFFF' : '#111B21' }}>0:{String(seconds).padStart(2, '0')}</p>
+        <p className="text-[0.9rem]" style={{ color: app.dark ? '#FFFFFF' : '#111B21' }}>{labels.recordingNote}</p>
       </div>
       <div className="flex items-center justify-between p-2 shrink-0" style={{ background: app.dark ? '#1E1F22' : '#FFFFFF' }}>
         <PracticeTap id="rec-delete" label={labels.deleteWord} className={iconBtn} style={{ color: '#667781' }}><Trash2 size={24} aria-hidden="true" /></PracticeTap>
@@ -1265,12 +1272,12 @@ export const MessengerScreen: React.FC<PracticeScreenProps> = ({ screen, isDone,
   const id = viewId((appId ?? 'whatsapp') as AppId, platform);
   const app = appStyle((appId ?? 'whatsapp') as AppId, platform);
   const blackScreen = !isDone && (screen === 'preview' || screen === 'call');
-  const listBar: Partial<Record<AppId, string>> = { telegram: '#517DA2', threema: '#1F1F1F', viber: '#7360F2', teams: '#4B53BC' };
+  const listBar: Partial<Record<AppId, string>> = { telegram: '#4A7599', threema: '#1F1F1F', viber: '#6D59EC', teams: '#4B53BC' };
   const listScreen = screen === 'list' || screen === 'bk-list' || screen === 'bk-drawer';
   const headerColor = !isDone && listScreen ? listBar[id] ?? app.bg : !isDone && screen === 'bk-hold' ? '#F8FAFD' : app.chatHeaderBg;
   const flow = kind === 'block' ? blockFlow((appId ?? 'whatsapp') as AppId, platform) : null;
   const barBg = blackScreen ? (screen === 'call' ? '#1F2C34' : '#0B141A') : headerColor;
-  const lightText = blackScreen || app.dark || ['#517DA2', '#1F1F1F', '#7360F2', '#4B53BC'].includes(barBg);
+  const lightText = blackScreen || app.dark || ['#4A7599', '#1F1F1F', '#6D59EC', '#4B53BC'].includes(barBg);
 
   let body: React.ReactNode;
   if (flow) body = <BlockScreens flow={flow} screen={screen} isDone={!!isDone} id={id} app={app} labels={labels} lang={lang} />;

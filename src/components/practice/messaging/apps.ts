@@ -2,6 +2,8 @@
  * What is different in each messaging app: colours, chat list, message style and
  * the buttons around the text field. Built from how the apps generally look,
  * not copied from screenshots. Apps change with updates, so check them now and then.
+ * Where an app's own colour is too light for text (WCAG 1.4.3: 4.5:1, large text 3:1), a slightly
+ * darker shade of the same colour is used: Viber purple, WeChat green, the iPhone greys.
  */
 export const APP_IDS = ['whatsapp', 'signal', 'telegram', 'messenger', 'imessage', 'sms', 'threema', 'viber', 'line', 'wechat', 'discord', 'teams'] as const;
 export type AppId = (typeof APP_IDS)[number];
@@ -77,7 +79,7 @@ export const APP_STYLES: Record<AppId, AppStyle> = {
     bottomNav: [{ en: 'Chats', de: 'Chats', icon: 'chat' }, { en: 'Calls', de: 'Anrufe', icon: 'phone' }, { en: 'Stories', de: 'Storys', icon: 'story' }],
   },
   telegram: {
-    ...white, ios: false, accent: '#3390EC', accentText: '#FFFFFF', chatHeaderBg: '#517DA2', chatHeaderText: '#FFFFFF', wallpaper: '#BFD8B5',
+    ...white, ios: false, accent: '#3390EC', accentText: '#FFFFFF', chatHeaderBg: '#4A7599', chatHeaderText: '#FFFFFF', wallpaper: '#BFD8B5',
     bubbleOut: '#EFFDDE', bubbleOutText: '#000000', bubbleIn: '#FFFFFF', bubbleInText: '#000000', metaOut: '#4FAE4E', bubble: 'tail', showAvatarInChat: false, avatarSquare: false,
     composerBg: '#FFFFFF', fieldBg: '#FFFFFF', before: ['emoji'], inField: ['field'], after: ['attach', 'action'], attachIcon: 'paperclip',
     hasMenu: false, preview: 'full', sendIcon: 'plane', status: 'ticks-accent', hasVideoCall: false, fab: 'pencil',
@@ -91,7 +93,7 @@ export const APP_STYLES: Record<AppId, AppStyle> = {
     bottomNav: [{ en: 'Chats', de: 'Chats', icon: 'chat' }, { en: 'Stories', de: 'Storys', icon: 'story' }, { en: 'Alerts', de: 'Hinweise', icon: 'bell' }, { en: 'Menu', de: 'Menü', icon: 'menu' }],
   },
   imessage: {
-    ...white, text: '#000000', subText: '#8E8E93', border: '#D1D1D6', ios: true, accent: '#007AFF', accentText: '#FFFFFF', chatHeaderBg: '#F2F2F7', chatHeaderText: '#000000', wallpaper: '#FFFFFF',
+    ...white, text: '#000000', subText: '#6C6C70', border: '#D1D1D6', ios: true, accent: '#007AFF', accentText: '#FFFFFF', chatHeaderBg: '#F2F2F7', chatHeaderText: '#000000', wallpaper: '#FFFFFF',
     bubbleOut: '#007AFF', bubbleOutText: '#FFFFFF', bubbleIn: '#E9E9EB', bubbleInText: '#000000', metaOut: '#E3EEFF', bubble: 'round', showAvatarInChat: false, avatarSquare: false,
     composerBg: '#FFFFFF', fieldBg: '#FFFFFF', before: ['attach'], inField: ['field', 'action'], after: [], attachIcon: 'plus',
     hasMenu: true, preview: 'inline', sendIcon: 'arrow', status: 'text', hasVideoCall: false, fab: 'none', bottomNav: [],
@@ -109,7 +111,7 @@ export const APP_STYLES: Record<AppId, AppStyle> = {
     hasMenu: false, preview: 'full', sendIcon: 'plane', status: 'ticks-accent', hasVideoCall: false, fab: 'chat-plus', bottomNav: [],
   },
   viber: {
-    ...white, ios: false, accent: '#7360F2', accentText: '#FFFFFF', chatHeaderBg: '#7360F2', chatHeaderText: '#FFFFFF', wallpaper: '#F4F2FB',
+    ...white, ios: false, accent: '#6D59EC', accentText: '#FFFFFF', chatHeaderBg: '#6D59EC', chatHeaderText: '#FFFFFF', wallpaper: '#F4F2FB',
     bubbleOut: '#E6E1FF', bubbleOutText: '#111111', bubbleIn: '#FFFFFF', bubbleInText: '#111111', metaOut: '#6B6780', bubble: 'round', showAvatarInChat: true, avatarSquare: false,
     composerBg: '#FFFFFF', fieldBg: '#FFFFFF', before: [], inField: ['field'], after: ['action'], below: ['emoji', 'attach', 'camera'], attachIcon: 'plus',
     hasMenu: false, preview: 'inline', sendIcon: 'plane', status: 'text', hasVideoCall: true, fab: 'chat-plus',
@@ -123,7 +125,7 @@ export const APP_STYLES: Record<AppId, AppStyle> = {
     bottomNav: [{ en: 'Home', de: 'Start', icon: 'home' }, { en: 'Chats', de: 'Chats', icon: 'chat' }, { en: 'VOOM', de: 'VOOM', icon: 'story' }, { en: 'News', de: 'News', icon: 'news' }, { en: 'Wallet', de: 'Wallet', icon: 'wallet' }],
   },
   wechat: {
-    ...white, bg: '#EDEDED', text: '#111111', subText: '#808080', border: '#DCDCDC', ios: false, accent: '#07C160', accentText: '#FFFFFF', chatHeaderBg: '#EDEDED', chatHeaderText: '#111111', wallpaper: '#EDEDED',
+    ...white, bg: '#EDEDED', text: '#111111', subText: '#666666', border: '#DCDCDC', ios: false, accent: '#058540', accentText: '#FFFFFF', chatHeaderBg: '#EDEDED', chatHeaderText: '#111111', wallpaper: '#EDEDED',
     bubbleOut: '#95EC69', bubbleOutText: '#111111', bubbleIn: '#FFFFFF', bubbleInText: '#111111', metaOut: '#3F7A2B', bubble: 'square', showAvatarInChat: true, avatarSquare: true,
     composerBg: '#F7F7F7', fieldBg: '#FFFFFF', before: ['mic'], inField: ['field'], after: ['emoji', 'attach', 'action'], attachIcon: 'plus',
     hasMenu: false, preview: 'inline', sendIcon: 'plane', status: 'text', hasVideoCall: false, fab: 'none',

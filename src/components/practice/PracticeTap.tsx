@@ -64,6 +64,20 @@ export const PracticeTap: React.FC<PracticeTapProps> = ({ id, label, className =
   const didHold = useRef(false);
   const shortTaps = useRef(0);
   const tipRef = useRef<HTMLSpanElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  // WCAG 2.5.3: with visible text (a chat line with name, preview and time), the button is named by that text,
+  // so voice control works with the words people see. Only buttons without words (icons, photos) get `label`.
+  const [hasText, setHasText] = useState(false);
+  useLayoutEffect(() => {
+    const button = buttonRef.current;
+    if (!button) return;
+    const walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+    let found = false;
+    for (let node = walker.nextNode(); node && !found; node = walker.nextNode()) {
+      if (node.textContent?.trim() && !node.parentElement?.closest('[aria-hidden="true"]')) found = true;
+    }
+    if (found !== hasText) setHasText(found);
+  });
   const [flipped, setFlipped] = useState(false);
   const showTip = isTarget && showMe && !isCorrect;
 
@@ -125,8 +139,9 @@ export const PracticeTap: React.FC<PracticeTapProps> = ({ id, label, className =
 
   return (
     <button
+      ref={buttonRef}
       type="button"
-      aria-label={label}
+      aria-label={hasText ? undefined : label}
       data-practice-id={id}
       onPointerDown={hold ? startHold : undefined}
       onPointerUp={hold ? endHold : undefined}
@@ -158,11 +173,12 @@ export const PracticeTap: React.FC<PracticeTapProps> = ({ id, label, className =
         <span
           ref={tipRef}
           aria-hidden="true"
-          className={`absolute z-20 flex items-center gap-1 px-3 py-2 rounded-xl text-[1rem] font-bold whitespace-nowrap ${pointerPlace}`}
+          // The words come from CSS (.practice-tip::after), so they are not part of the button's name (WCAG 2.5.3).
+          data-tip={tapHereLabel}
+          className={`practice-tip absolute z-20 flex items-center gap-1 px-3 py-2 rounded-xl text-[1rem] font-bold whitespace-nowrap ${pointerPlace}`}
           style={{ background: '#17324D', color: '#FFFFFF' }}
         >
           {shownPointer.startsWith('below') ? <ArrowUp size={20} /> : <ArrowDown size={20} />}
-          {tapHereLabel}
         </span>
       )}
     </button>

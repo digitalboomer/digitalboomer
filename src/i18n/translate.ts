@@ -130,7 +130,7 @@ export function translateText(text: string): string {
 /** The English text of each translated text node, so it can be restored or translated again. */
 const originals = new WeakMap<Node, string>();
 const shown = new WeakMap<Node, string>();
-const ATTRIBUTES = ['placeholder', 'aria-label', 'title', 'alt', 'aria-description'];
+const ATTRIBUTES = ['placeholder', 'aria-label', 'title', 'alt', 'aria-description', 'data-tip'];
 const attributeOriginals = new WeakMap<Element, Record<string, string>>();
 let observer: MutationObserver | null = null;
 
