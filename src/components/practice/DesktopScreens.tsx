@@ -29,7 +29,9 @@ export const DesktopStage: React.FC<{ children: React.ReactNode }> = ({ children
       const room = window.innerHeight - header - above - 8 - 24;
       next = Math.min(element.clientWidth / W, room / H, 1.25);
     }
-    next = Math.max(0.3, Math.round(next * 1000) / 1000);
+    // Never smaller than 70 % on phones: below that, buttons drop under 24 px (WCAG 2.5.8). The stage then
+    // scrolls sideways, which WCAG 1.4.10 allows for content that needs a two-dimensional layout like this one.
+    next = Math.max(window.innerWidth < 1024 ? 0.7 : 0.3, Math.round(next * 1000) / 1000);
     setScale(next);
   };
   // The text above the stage changes from step to step, so measure after every render.
@@ -47,16 +49,18 @@ export const DesktopStage: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
   return (
     <div ref={outer} className="w-full">
-      {scale < 0.7 && window.innerWidth < 1024 && (
+      {scale * W > (outer.current?.clientWidth ?? W) + 1 && window.innerWidth < 1024 && (
         <p className="m-2 p-3 rounded-lg text-[1rem] font-bold" style={{ background: '#EAF2F8', color: '#17324D' }}>
           {document.documentElement.lang === 'de'
-            ? 'Diese Übung zeigt einen Computer-Bildschirm. Am Computer oder Tablet ist sie leichter zu sehen. Drehen Sie das Handy quer, dann wird sie größer.'
-            : 'This practice shows a computer screen. It is easier to see on a computer or tablet. Turn your phone sideways to make it bigger.'}
+            ? 'Diese Übung zeigt einen Computer-Bildschirm. Am Computer oder Tablet ist sie leichter zu sehen. Wischen Sie seitlich, um alles zu sehen, oder drehen Sie das Handy quer.'
+            : 'This practice shows a computer screen. It is easier to see on a computer or tablet. Swipe sideways to see all of it, or turn your phone sideways.'}
         </p>
       )}
-      <div style={{ height: H * scale, width: W * scale }} className="mx-auto">
-        <div style={{ width: W, height: H, transform: `scale(${scale})`, transformOrigin: 'top left' }} className="flex flex-col">
-          {children}
+      <div className="overflow-x-auto" tabIndex={scale * W > (outer.current?.clientWidth ?? W) + 1 ? 0 : undefined}>
+        <div style={{ height: H * scale, width: W * scale }} className="mx-auto">
+          <div style={{ width: W, height: H, transform: `scale(${scale})`, transformOrigin: 'top left' }} className="flex flex-col">
+            {children}
+          </div>
         </div>
       </div>
     </div>

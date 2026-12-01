@@ -82,28 +82,41 @@ export const AccessibilityPrivacyScreen: React.FC<AccessibilityPrivacyScreenProp
             {/* Overview */}
             <div className="bg-[#FFFFFF] dark:bg-slate-900 rounded-2xl p-6 sm:p-10 border-2 border-[#E5E9ED] dark:border-slate-800 shadow-sm space-y-4">
               <h2 className="text-2xl font-extrabold text-[#17324D] dark:text-white">
-                {isEn ? 'Accessibility status: designed to support WCAG 2.2 AA' : 'Stand der Barrierefreiheit: auf WCAG 2.2 AA ausgerichtet'}
+                {isEn ? 'Accessibility status: built for WCAG 2.2 AA' : 'Stand der Barrierefreiheit: gebaut für WCAG 2.2 AA'}
               </h2>
               <p className="text-[#202B36] dark:text-slate-300 leading-relaxed text-base">
                 {isEn
-                  ? 'This prototype is designed to support the Web Content Accessibility Guidelines (WCAG) 2.2 at Level AA. It has not been fully tested yet, so we do not claim that it conforms. Our accessibility report will follow.'
-                  : 'Dieser Prototyp ist auf die Web Content Accessibility Guidelines (WCAG) 2.2 Stufe AA ausgerichtet. Er ist noch nicht vollständig geprüft, daher behaupten wir keine Konformität. Unser Bericht zur Barrierefreiheit folgt noch.'}
+                  ? 'This prototype is built to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at Level AA. On 1 December 2026 we tested every type of page, the help window and other windows, and practice lessons for all messaging apps, email services, social networks and banks with the automated tool axe-core. In the light, dark and high-contrast colours, on a computer and at phone size, it found no violations. A full lesson was also completed with the keyboard only. Automated tools find only part of all barriers, and tests with screen readers and with older users are still to come, so we do not yet claim full conformance.'
+                  : 'Dieser Prototyp ist gebaut, um die Web Content Accessibility Guidelines (WCAG) 2.2 auf Stufe AA zu erfüllen. Am 1. Dezember 2026 haben wir jede Art von Seite, das Hilfe-Fenster und weitere Fenster sowie Übungen für alle Nachrichten-Apps, E-Mail-Dienste, sozialen Netzwerke und Banken mit dem automatischen Werkzeug axe-core geprüft. In den hellen, dunklen und kontrastreichen Farben, am Computer und in Handygröße fand es keine Verstöße. Außerdem wurde eine ganze Lektion nur mit der Tastatur abgeschlossen. Automatische Werkzeuge finden nur einen Teil aller Barrieren, und Tests mit Screenreadern und mit älteren Menschen folgen noch. Daher behaupten wir noch keine volle Konformität.'}
+              </p>
+              <h3 className="text-lg font-bold text-[#17324D] dark:text-white pt-2">{isEn ? 'Known limitations' : 'Bekannte Einschränkungen'}</h3>
+              <ul className="list-disc pl-6 space-y-2 text-[#202B36] dark:text-slate-300 text-base">
+                <li>{isEn ? 'The picture quiz "Real photo or AI?" asks you to look for visual mistakes. Every picture has a description, and after each answer we explain what to look for, but the task itself needs you to see the pictures.' : 'Das Bilderquiz „Echtes Foto oder KI?“ verlangt, nach sichtbaren Fehlern zu suchen. Jedes Bild hat eine Beschreibung, und nach jeder Antwort erklären wir, worauf man achten kann, aber die Aufgabe selbst setzt voraus, dass Sie die Bilder sehen.'}</li>
+                <li>{isEn ? 'Practice lessons for the computer show a whole computer screen. On a phone it is shown smaller, and you swipe sideways to see all of it.' : 'Übungen für den Computer zeigen einen ganzen Computer-Bildschirm. Am Handy wird er kleiner gezeigt, und Sie wischen seitlich, um alles zu sehen.'}</li>
+                <li>{isEn ? 'The practice screens look like the real apps, including their small text. Where an app\'s own colour is too light to read, we use a slightly darker shade.' : 'Die Übungsbildschirme sehen aus wie die echten Apps, auch mit deren kleiner Schrift. Wo die Farbe einer App zu hell zum Lesen ist, nutzen wir einen etwas dunkleren Ton.'}</li>
+                <li>{isEn ? 'Read aloud uses the voice built into your browser. Not every browser has a voice for every language.' : 'Das Vorlesen nutzt die Stimme Ihres Browsers. Nicht jeder Browser hat eine Stimme für jede Sprache.'}</li>
+              </ul>
+              <h3 className="text-lg font-bold text-[#17324D] dark:text-white pt-2">{isEn ? 'Found a barrier? Tell us' : 'Eine Barriere gefunden? Sagen Sie es uns'}</h3>
+              <p className="text-[#202B36] dark:text-slate-300 text-base">
+                {isEn ? 'If something is hard to use, please write to ' : 'Wenn etwas schwer zu bedienen ist, schreiben Sie bitte an '}
+                <a href="mailto:digitalboomer.team@gmail.com" className="font-bold text-[#17324D] dark:text-white underline">digitalboomer.team@gmail.com</a>
+                {isEn ? ', or use the form on the Help page. This statement was last updated on 1 December 2026.' : ' oder nutzen Sie das Formular auf der Hilfe-Seite. Diese Erklärung wurde zuletzt am 1. Dezember 2026 aktualisiert.'}
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4">
                 <div className="p-4 rounded-2xl bg-[#EAF2F8] dark:bg-slate-800 border border-[#E5E9ED] dark:border-slate-700">
                   <Icon name="keyboard" className="text-2xl text-[#176B68] block mb-1" />
                   <strong className="block text-sm text-[#17324D] dark:text-white">
-                    {isEn ? 'Keyboard Use (still being tested)' : 'Tastaturbedienung (wird noch geprüft)'}
+                    {isEn ? 'Keyboard use' : 'Bedienung per Tastatur'}
                   </strong>
                   <span className="text-xs text-[#202B36] dark:text-slate-400">
-                    {isEn ? 'Logical tab sequences & visible focus outlines' : 'Logische Tab-Reihenfolge & deutliche Fokusrahmen'}
+                    {isEn ? 'A whole lesson works with the keyboard only, with a visible focus frame' : 'Eine ganze Lektion geht nur mit der Tastatur, mit sichtbarem Fokusrahmen'}
                   </span>
                 </div>
                 <div className="p-4 rounded-2xl bg-[#EAF2F8] dark:bg-slate-800 border border-[#E5E9ED] dark:border-slate-700">
                   <Icon name="format_size" className="text-2xl text-[#176B68] block mb-1" />
                   <strong className="block text-sm text-[#17324D] dark:text-white">
-                    {isEn ? '3-Stage Text Rescaling' : '3-Stufige Schriftgröße'}
+                    {isEn ? 'Text size in 3 steps' : 'Schriftgröße in 3 Stufen'}
                   </strong>
                   <span className="text-xs text-[#202B36] dark:text-slate-400">
                     {isEn ? 'Zoom up to 130% without clipping or breaking layout' : 'Vergrößerung bis zu 130% ohne Layout-Bruch'}
@@ -112,19 +125,19 @@ export const AccessibilityPrivacyScreen: React.FC<AccessibilityPrivacyScreenProp
                 <div className="p-4 rounded-2xl bg-[#EAF2F8] dark:bg-slate-800 border border-[#E5E9ED] dark:border-slate-700">
                   <Icon name="palette" className="text-2xl text-[#176B68] block mb-1" />
                   <strong className="block text-sm text-[#17324D] dark:text-white">
-                    {isEn ? 'Checked colours' : 'Geprüfte Farben'}
+                    {isEn ? 'Checked contrast' : 'Geprüfter Kontrast'}
                   </strong>
                   <span className="text-xs text-[#202B36] dark:text-slate-400">
-                    {isEn ? 'Colour contrast calculated for the design system' : 'Farbkontraste für das Design-System berechnet'}
+                    {isEn ? 'Every page type tested in light, dark and high contrast' : 'Jede Art von Seite in hell, dunkel und kontrastreich geprüft'}
                   </span>
                 </div>
                 <div className="p-4 rounded-2xl bg-[#EAF2F8] dark:bg-slate-800 border border-[#E5E9ED] dark:border-slate-700">
                   <Icon name="volume_up" className="text-2xl text-[#176B68] block mb-1" />
                   <strong className="block text-sm text-[#17324D] dark:text-white">
-                    {isEn ? 'Built-in Text-to-Speech' : 'Integrierte Sprachausgabe'}
+                    {isEn ? 'Read aloud' : 'Vorlesen'}
                   </strong>
                   <span className="text-xs text-[#202B36] dark:text-slate-400">
-                    {isEn ? 'Listen to tutorials with natural speech' : 'Anleitungen per Mausklick vorlesen lassen'}
+                    {isEn ? 'Listen to every lesson step' : 'Jeden Lektionsschritt vorlesen lassen'}
                   </span>
                 </div>
               </div>
@@ -143,7 +156,8 @@ export const AccessibilityPrivacyScreen: React.FC<AccessibilityPrivacyScreenProp
                 </p>
               </div>
 
-              <div className="overflow-x-auto">
+              {/* Scrolls sideways on narrow screens; focusable so keyboard users can scroll it too (WCAG 2.1.1). */}
+              <div className="overflow-x-auto rounded-lg focus-visible:outline-[3px] focus-visible:outline-[#17324D]" tabIndex={0} role="region" aria-label={isEn ? 'Colour contrast table' : 'Tabelle zum Farbkontrast'}>
                 <table className="w-full text-left text-sm border-collapse">
                   <thead>
                     <tr className="border-b-2 border-[#E5E9ED] dark:border-slate-800 bg-[#EAF2F8] dark:bg-slate-800">

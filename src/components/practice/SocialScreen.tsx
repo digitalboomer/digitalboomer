@@ -5,6 +5,7 @@ import {
 import { PracticeContext, PracticeTap } from './PracticeTap';
 import { Avatar, FlowersPhoto, PhoneKeyboard, StatusBar, BackGlyph } from './PhoneParts';
 import type { PracticeScreenProps } from './practiceScreens';
+import { contrastRatio, readable } from '../../utils/contrast';
 
 const iconBtn = 'flex items-center justify-center rounded-full shrink-0';
 type L = Record<string, string>;
@@ -129,7 +130,7 @@ const Feed: React.FC<{ id: string; s: Style; labels: L; liked: boolean }> = ({ i
           <div className="flex-1 min-h-0 relative">
             <div className="absolute inset-0 opacity-90"><FlowersPhoto /></div>
             <div className="absolute top-0 left-0 right-0 flex items-center px-2" style={{ color: '#FFFFFF', textShadow: '0 1px 3px #000' }}>
-              <span aria-hidden="true" className="flex-1 flex justify-center gap-4 text-[1rem] font-bold pl-10"><span style={{ opacity: 0.75 }}>{labels.following}</span><span style={{ borderBottom: '2px solid #FFFFFF' }}>{labels.forYou}</span></span>
+              <span aria-hidden="true" className="flex-1 flex justify-center gap-4 text-[1rem] font-bold pl-10"><span className="font-normal">{labels.following}</span><span style={{ borderBottom: '2px solid #FFFFFF' }}>{labels.forYou}</span></span>
               <span style={{ color: '#FFFFFF' }}>{search}</span>
             </div>
             <div className="absolute right-1 bottom-4 flex flex-col items-center gap-2" style={{ color: '#FFFFFF', filter: 'drop-shadow(0 1px 2px #000)' }}>
@@ -264,7 +265,11 @@ const Feed: React.FC<{ id: string; s: Style; labels: L; liked: boolean }> = ({ i
 export const SocialScreen: React.FC<PracticeScreenProps> = ({ screen, isDone, appId, kind, labels, lang }) => {
   const { typed, fields, freeRoam } = useContext(PracticeContext);
   const id = appId ?? 'facebook';
-  const s = STYLES[id] ?? STYLES.facebook;
+  const raw = STYLES[id] ?? STYLES.facebook;
+  // Brand colours that carry white text or small text are darkened just enough for 4.5:1 (WCAG 1.4.3).
+  // On light apps also checked against the light grey panels (comment field, buttons), the darkest background they sit on.
+  const panel = contrastRatio(raw.bg, '#000000') > 10 ? '#EFEFEF' : raw.bg;
+  const s = { ...raw, accent: readable(readable(raw.accent, raw.bg), panel), muted: readable(readable(raw.muted, raw.bg), panel) };
   const dark = s.bg === '#000000';
   const typedSomething = typed || fields.main;
 

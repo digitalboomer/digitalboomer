@@ -5,6 +5,7 @@ import {
 import { PracticeContext, PracticeTap } from './PracticeTap';
 import { Avatar, PhoneKeyboard, StatusBar, clockTime, BackGlyph } from './PhoneParts';
 import type { PracticeScreenProps } from './practiceScreens';
+import { readable } from '../../utils/contrast';
 import { EmailWeb } from './EmailWeb';
 
 const iconBtn = 'flex items-center justify-center rounded-full shrink-0';
@@ -33,7 +34,7 @@ const AppAlert: React.FC<{ title: string; text: string; okLabel: string; onClose
         <div role="alertdialog" aria-label={title} className="w-full rounded-2xl overflow-hidden text-center" style={{ background: '#F2F2F2', color: '#000000' }}>
           <p className="px-4 pt-4 text-[1.05rem] font-bold leading-snug">{title}</p>
           <p className="px-4 pb-3 text-[0.9rem] leading-snug">{text}</p>
-          <button type="button" onClick={(event) => { event.stopPropagation(); onClose(); }} className="w-full min-h-[44px] text-[1.05rem] font-bold" style={{ color: '#007AFF', borderTop: '1px solid #C8C8CC' }}>{okLabel}</button>
+          <button type="button" onClick={(event) => { event.stopPropagation(); onClose(); }} className="w-full min-h-[44px] text-[1.05rem] font-bold" style={{ color: '#0066D6', borderTop: '1px solid #C8C8CC' }}>{okLabel}</button>
         </div>
       </div>
     );
@@ -88,7 +89,7 @@ const InboxTop: React.FC<{ layout: Layout; style: (typeof STYLES)[string]; label
           </div>
           <div aria-hidden="true" className="flex gap-5 px-3 text-[0.92rem] font-bold">
             <span className="pb-1" style={{ borderBottom: '3px solid #FFFFFF' }}>{labels.focused}</span>
-            <span className="pb-1" style={{ opacity: 0.75 }}>{labels.other}</span>
+            <span className="pb-1 font-normal">{labels.other}</span>
           </div>
         </div>
       );
@@ -100,7 +101,7 @@ const InboxTop: React.FC<{ layout: Layout; style: (typeof STYLES)[string]; label
             <span aria-hidden="true" className="px-2 text-[1rem]" style={{ color: style.ink }}>{labels.edit}</span>
           </div>
           <h3 className="px-2 text-[2rem] font-bold leading-tight">{labels.inbox}</h3>
-          <PracticeTap id="search" label={labels.search} className="w-full rounded-xl flex items-center gap-2 px-2 my-1 text-left text-[1rem]" style={{ background: '#E9E9EB', color: '#6C6C70' }}><Search size={17} aria-hidden="true" />{labels.search}</PracticeTap>
+          <PracticeTap id="search" label={labels.search} className="w-full rounded-xl flex items-center gap-2 px-2 my-1 text-left text-[1rem]" style={{ background: '#E9E9EB', color: readable('#6C6C70', '#E9E9EB') }}><Search size={17} aria-hidden="true" />{labels.search}</PracticeTap>
         </div>
       );
     case 'yahoo':
@@ -429,7 +430,9 @@ export const EmailScreen: React.FC<PracticeScreenProps> = (props) => {
 
 const EmailPhone: React.FC<PracticeScreenProps> = ({ screen, isDone, appId, kind, labels, lang }) => {
   const { fields, typed } = useContext(PracticeContext);
-  const style = STYLES[appId ?? 'gmail'] ?? STYLES.gmail;
+  const raw = STYLES[appId ?? 'gmail'] ?? STYLES.gmail;
+  // Brand colours under white text, and as text, darkened just enough for 4.5:1 (Apple's #007AFF is 4.0:1).
+  const style = { ...raw, color: raw.fg === '#FFFFFF' ? readable(raw.color, '#FFFFFF') : raw.color, ink: readable(raw.ink, raw.bg) };
   const layout = style.layout;
   const barBg = isDone ? '#FFFFFF' : layout === 'outlook' || layout === 'portal' ? style.color : layout === 'proton' ? '#1C1B24' : style.bg;
   const barText = barBg === '#FFFFFF' || barBg === '#FFD800' || barBg === '#C2E7FF' ? '#1F1F1F' : '#FFFFFF';

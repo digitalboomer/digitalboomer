@@ -7,6 +7,7 @@ import {
 import { PracticeTap } from './PracticeTap';
 import { StatusBar, BackGlyph } from './PhoneParts';
 import type { PracticeScreenProps } from './practiceScreens';
+import { readable } from '../../utils/contrast';
 
 /**
  * A neutral practice bank with fictional data. The layouts follow how today's
@@ -40,8 +41,10 @@ const PracticeMark: React.FC<{ brand: string; name: string; text?: string }> = (
 export const BankingScreen: React.FC<PracticeScreenProps> = ({ screen, isDone, kind, labels, lang }) => {
   const de = lang === 'de';
   const t = (en: string, deText: string) => (de ? deText : en);
-  const brand = labels.brandColor ?? '#14457A';
   const onBrand = labels.brandText ?? '#FFFFFF';
+  // With white text on it, the bank colour is darkened just enough for 4.5:1, also as text on the
+  // palest panel used here (#E8EEF5). Sparkasse red and ING orange are too light otherwise (WCAG 1.4.3).
+  const brand = onBrand === '#FFFFFF' ? readable(labels.brandColor ?? '#14457A', '#E8EEF5') : labels.brandColor ?? '#14457A';
   const layout = labels.layout ?? 'classic';
   // Yellow bank colours are too light for text on white: then text accents are dark.
   const accent = onBrand === '#000000' ? INK : brand;
@@ -331,7 +334,7 @@ export const BankingScreen: React.FC<PracticeScreenProps> = ({ screen, isDone, k
           </p>
           <div className="flex-1 min-h-0 sim-scroll pb-2 flex flex-col gap-3" style={{ background: '#F4F5F7', color: INK }}>
             <div className="px-4 pt-2 pb-10 shrink-0" style={{ background: brand, color: onBrand }}>
-              <p className="text-[0.85rem] opacity-90">{t('Total assets', 'Gesamtvermögen')}</p>
+              <p className="text-[0.85rem]">{t('Total assets', 'Gesamtvermögen')}</p>
               <p className="text-[1.9rem] font-bold leading-tight">{labels.balance}</p>
             </div>
             <div className="-mt-10 mx-3 rounded-2xl shrink-0" style={{ background: '#FFFFFF', boxShadow: '0 2px 8px rgba(0,0,0,0.12)' }}>

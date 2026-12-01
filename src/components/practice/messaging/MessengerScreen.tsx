@@ -713,7 +713,7 @@ const BarButton: React.FC<{ app: AppStyle; id: string; label: string; danger?: b
     id={id}
     label={label}
     className="flex-1 flex items-center justify-center gap-1.5 rounded-lg font-bold text-[0.95rem] px-1"
-    style={filled ? { background: app.accent, color: app.accentText } : { border: `1px solid ${app.dark ? '#4E5058' : app.border}`, color: danger ? (app.dark ? '#FF7B72' : '#C62828') : app.text }}
+    style={filled ? { background: app.accentText === '#FFFFFF' ? readable(app.accent, '#FFFFFF') : app.accent, color: app.accentText } : { border: `1px solid ${app.dark ? '#4E5058' : app.border}`, color: danger ? (app.dark ? '#FF7B72' : '#C62828') : app.text }}
   >
     {icon}{label}
   </PracticeTap>
@@ -979,7 +979,7 @@ const BlockScreens: React.FC<{ flow: BlockFlow; screen: string; isDone: boolean;
           {on && <Check size={16} />}
         </span>
       );
-      const okColour = flow === 'telegram' ? '#E53935' : flow === 'wa-android' ? '#1DAA61' : app.accent;
+      const okColour = readable(flow === 'telegram' ? '#E53935' : flow === 'wa-android' ? '#1DAA61' : app.accent, app.dark ? '#2B2D31' : '#FFFFFF');
       return (
         <BlockChat flow={flow} id={id} app={app} labels={labels} overlay={
           <BlockOverlay app={app}>
@@ -1017,7 +1017,7 @@ const BlockScreens: React.FC<{ flow: BlockFlow; screen: string; isDone: boolean;
           </div>
         );
       }
-      const okStyle = flow === 'messenger' ? { background: '#0A7CFF', color: '#FFFFFF' } : flow === 'line' ? { background: '#06C755', color: '#FFFFFF' } : { background: '#DA373C', color: '#FFFFFF' };
+      const okStyle = flow === 'messenger' ? { background: readable('#0A7CFF', '#FFFFFF'), color: '#FFFFFF' } : flow === 'line' ? { background: '#06C755', color: '#FFFFFF' } : { background: '#DA373C', color: '#FFFFFF' };
       return (
         <BlockChat flow={flow} id={id} app={app} labels={labels} overlay={
           <BlockOverlay app={app} bottom={flow === 'messenger'}>
