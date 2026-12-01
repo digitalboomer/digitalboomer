@@ -652,6 +652,10 @@ export default function App() {
           setCelebratedId(null);
           handleNavigate('dashboard');
         }}
+        onLessons={() => {
+          setCelebratedId(null);
+          handleNavigate('tutorials');
+        }}
         onClose={() => setCelebratedId(null)}
         lang={lang}
       />

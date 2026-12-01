@@ -3,6 +3,7 @@ import { Icon } from './Icon';
 import { Language } from '../types';
 import { useDialogFocus } from '../utils/useDialogFocus';
 import { LessonFeedback } from './LessonFeedback';
+import { linkTo } from '../utils/router';
 
 interface CelebrationDialogProps {
   isOpen: boolean;
@@ -13,6 +14,8 @@ interface CelebrationDialogProps {
   nextTitle?: string;
   onNext: () => void;
   onProgress: () => void;
+  /** Back to the list of all lessons: a direct way out for keyboard users (V7 test: 29 Tab presses before). */
+  onLessons: () => void;
   onClose: () => void;
   lang?: Language;
 }
@@ -56,7 +59,7 @@ const Confetti: React.FC = () => {
 
 /** Opens when the learner finishes a lesson, and says which one. */
 export const CelebrationDialog: React.FC<CelebrationDialogProps> = ({
-  isOpen, lessonId, lessonTitle, isPractice, completedCount, nextTitle, onNext, onProgress, onClose, lang = 'en',
+  isOpen, lessonId, lessonTitle, isPractice, completedCount, nextTitle, onNext, onProgress, onLessons, onClose, lang = 'en',
 }) => {
   const dialogRef = useDialogFocus<HTMLDivElement>(isOpen, onClose);
   if (!isOpen) return null;
@@ -115,6 +118,10 @@ export const CelebrationDialog: React.FC<CelebrationDialogProps> = ({
             <Icon name="task_alt" className="text-xl" />
             {isEn ? 'See my progress' : 'Meinen Fortschritt ansehen'}
           </button>
+          <a {...linkTo({ page: 'tutorials' }, onLessons)} className="inline-flex items-center gap-2 min-h-[48px] px-1 font-bold text-base text-[#17324D] dark:text-white underline">
+            <Icon name="arrow_back" className="text-xl" />
+            {isEn ? 'Back to all lessons' : 'Zurück zu allen Lektionen'}
+          </a>
         </div>
         {/* key: a fresh question for every finished lesson */}
         <LessonFeedback key={lessonId} lessonId={lessonId} isPractice={isPractice} lang={lang} />
