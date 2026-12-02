@@ -28,6 +28,21 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+      # Accessibility test (WCAG 2.2 AA, see docs/accessibility-testing.md) on the built site,
+      # before it is published: a problem stops the deploy and the live site stays as it was.
+      # Uses the Chrome that GitHub's runner already has; about 2–3 minutes.
+      - name: Accessibility test
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          for i in $(seq 30); do curl -sf http://localhost:4173/digitalboomer/ > /dev/null && break; sleep 1; done
+          npm run a11y -- --quick --base=http://localhost:4173/digitalboomer
+      - name: Keep the accessibility report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a11y-report
+          path: a11y-results/report.json
+          if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

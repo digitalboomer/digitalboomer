@@ -9,6 +9,9 @@
 
 It uses the Chrome or Edge installed on the computer (`playwright-core` downloads no browser). Another browser: `npm run a11y -- --browser=msedge` or `--browser="C:\path\to\chrome.exe"`. Another address, e.g. the live site: `npm run a11y -- --base=https://digitalboomer.github.io/digitalboomer` (useful after a deploy). Only some checks, e.g. after fixing one lesson: `npm run a11y -- --only=block` (every address or window name that contains the text, all three themes, about 1 minute; skips the layout checks).
 
+## On every push
+The deploy workflow (`.github/workflows/deploy.yml`) runs the quick test on the built site before publishing it. If it finds a problem, the site is not published and the live site stays as it was: open the failed run on GitHub (Actions tab), read the "Accessibility test" step, and download `a11y-report` for the details. Fix it, check it with `npm run a11y -- --only=<page>`, and push again. The full test (dark and high-contrast themes, every practice lesson) still has to be run by hand.
+
 ## What it checks
 | Check | WCAG | How |
 | --- | --- | --- |
