@@ -63,14 +63,15 @@ export const WordHelp: React.FC<{ texts: (string | undefined)[]; lang: Language 
             </h2>
             <p id="word-text" className="text-lg text-[#202B36] dark:text-slate-100">{open.text}</p>
             {open.example && <p className="text-base text-[#202B36] dark:text-slate-200"><strong>{isEn ? 'For example: ' : 'Zum Beispiel: '}</strong>{open.example}</p>}
-            <div className="flex flex-col sm:flex-row gap-2">
-              <button type="button" onClick={close} className="flex-1 inline-flex items-center justify-center gap-2 px-5 min-h-[48px] rounded-xl bg-[#17324D] hover:bg-[#0F2438] active:bg-[#0A1A2A] text-white font-bold text-base">
+            {/* Each button takes the width its words need; they stack when both do not fit, so "All words explained" does not break. */}
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={close} className="flex-auto text-center inline-flex items-center justify-center gap-2 px-5 min-h-[48px] rounded-xl bg-[#17324D] hover:bg-[#0F2438] active:bg-[#0A1A2A] text-white font-bold text-base">
                 <Icon name="close" className="text-xl" />
                 {isEn ? 'Close' : 'Schließen'}
               </button>
               <a
                 {...linkTo({ page: 'glossar', category: open.id }, undefined)}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-5 min-h-[48px] rounded-xl border-2 border-[#17324D] dark:border-white text-[#17324D] dark:text-white font-bold text-base hover:bg-[#EAF2F8] dark:hover:bg-slate-800"
+                className="flex-auto text-center inline-flex items-center justify-center gap-2 px-5 min-h-[48px] rounded-xl border-2 border-[#17324D] dark:border-white text-[#17324D] dark:text-white font-bold text-base hover:bg-[#EAF2F8] dark:hover:bg-slate-800"
               >
                 {isEn ? 'All words explained' : 'Alle Begriffe erklärt'}
               </a>

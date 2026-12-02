@@ -14,6 +14,8 @@ import { APP_STYLES, appStyle, blockFlow, viewId, type AppId, type AppStyle, typ
 const iconBtn = 'flex items-center justify-center rounded-full shrink-0';
 /** Apple's system blue (#007AFF) is 4.0:1 on white; this slightly darker blue reaches 4.5:1 for text (WCAG 1.4.3). */
 const IOS_BLUE_TEXT = '#0066D6';
+/** Apple's system red (#FF3B30) is 3.5:1 on white; a darker shade of it for text. */
+const IOS_RED_TEXT = readable('#FF3B30', '#FFFFFF');
 type L = Record<string, string>;
 
 const NAV_ICONS = { chat: MessageCircle, updates: CircleDashed, people: Users, phone: Phone, story: Play, bell: Bell, menu: MenuIcon, home: House, news: Newspaper, calendar: Calendar, more: MoreHorizontal, discover: Compass, user: User, wallet: Wallet };
@@ -881,7 +883,7 @@ const BlockScreens: React.FC<{ flow: BlockFlow; screen: string; isDone: boolean;
               <span aria-hidden="true" className="px-3 py-2.5 text-[1rem]" style={{ color: IOS_BLUE_TEXT }}>{labels.bkRow2}</span>
             </div>
             <div className="mx-3 mt-3 rounded-xl overflow-hidden" style={{ background: '#FFFFFF' }}>
-              <PracticeTap id="bk-block" label={labels.bkBlockContact} pointer="above-left" className="w-full px-3 text-left text-[1rem]" style={{ color: '#FF3B30' }}>{labels.bkBlockContact}</PracticeTap>
+              <PracticeTap id="bk-block" label={labels.bkBlockContact} pointer="above-left" className="w-full px-3 text-left text-[1rem]" style={{ color: IOS_RED_TEXT }}>{labels.bkBlockContact}</PracticeTap>
             </div>
           </div>
         );
@@ -1010,14 +1012,14 @@ const BlockScreens: React.FC<{ flow: BlockFlow; screen: string; isDone: boolean;
             <div className="absolute inset-0 flex flex-col justify-end p-2 gap-2" style={{ background: 'rgba(0,0,0,0.35)', zIndex: 5 }}>
               <div className="sim-fade rounded-2xl overflow-hidden flex flex-col" style={{ background: '#FFFFFF' }}>
                 <p className="text-center text-[0.85rem] px-3 py-2.5 border-b" style={{ color: '#6C6C70', borderColor: '#E5E5EA' }}>{labels.bkBody}</p>
-                <PracticeTap id="block-ok" label={labels.bkOk} pointer="above-right" className="w-full text-center text-[1.05rem]" style={{ color: '#FF3B30' }}>{labels.bkOk}</PracticeTap>
+                <PracticeTap id="block-ok" label={labels.bkOk} pointer="above-right" className="w-full text-center text-[1.05rem]" style={{ color: IOS_RED_TEXT }}>{labels.bkOk}</PracticeTap>
               </div>
               <PracticeTap id="block-cancel" label={labels.cancelWord} className="sim-fade w-full rounded-2xl text-center text-[1.05rem] font-bold" style={{ background: '#FFFFFF', color: IOS_BLUE_TEXT }}>{labels.cancelWord}</PracticeTap>
             </div>
           </div>
         );
       }
-      const okStyle = flow === 'messenger' ? { background: readable('#0A7CFF', '#FFFFFF'), color: '#FFFFFF' } : flow === 'line' ? { background: '#06C755', color: '#FFFFFF' } : { background: '#DA373C', color: '#FFFFFF' };
+      const okStyle = flow === 'messenger' ? { background: readable('#0A7CFF', '#FFFFFF'), color: '#FFFFFF' } : flow === 'line' ? { background: readable('#06C755', '#FFFFFF'), color: '#FFFFFF' } : { background: '#DA373C', color: '#FFFFFF' };
       return (
         <BlockChat flow={flow} id={id} app={app} labels={labels} overlay={
           <BlockOverlay app={app} bottom={flow === 'messenger'}>

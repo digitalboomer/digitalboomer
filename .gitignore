@@ -10,3 +10,6 @@ coverage/
 !.env.example
 
 !.env.production
+
+# Accessibility test results (npm run a11y)
+a11y-results/
