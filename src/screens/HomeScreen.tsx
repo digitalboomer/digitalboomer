@@ -1,7 +1,8 @@
 import React from 'react';
 import { Icon } from '../components/Icon';
 import { PageId, Language } from '../types';
-import { CATEGORIES_EN, CATEGORIES_DE, TUTORIALS_EN, TUTORIALS_DE } from '../data/content';
+import { CATEGORIES_EN, CATEGORIES_DE } from '../data/categories';
+import { useLessons } from '../data/lessonStore';
 import { OfficialTopicIcon } from '../components/OfficialTopicIcon';
 import { IMAGES, handleImageError } from '../assets/images';
 import { ServiceLogo } from '../components/ServiceLogo';
@@ -26,7 +27,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate, onSelectTuto
   const isEn = lang === 'en';
   const categories = isEn ? CATEGORIES_EN : CATEGORIES_DE;
   const device = useChosenDevice();
-  const tutorials = (isEn ? TUTORIALS_EN : TUTORIALS_DE).filter((tut) => fitsDevice(tut, device));
+  // The lesson counts appear once the lessons have loaded (a moment after the page).
+  const lessons = useLessons();
+  const tutorials = (lessons ? lessons[lang] : []).filter((tut) => fitsDevice(tut, device));
   const steps = isEn
     ? [
         ['Choose a topic', 'Pick what you want to do, for example send a photo to your family.'],
@@ -96,7 +99,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate, onSelectTuto
                         {SERVICES.filter((service) => service.group === group).slice(0, 5).map((service) => <ServiceLogo key={service.id} service={service} size={32} />)}
                       </span>
                     ) : (
-                      <p className="hidden sm:block text-[#202B36] text-sm">{isEn ? `${count} lessons` : `${count} Lektionen`}</p>
+                      <p className="hidden sm:block text-[#202B36] text-sm">{!lessons ? ' ' : isEn ? `${count} lessons` : `${count} Lektionen`}</p>
                     )}
                     <a
                       {...linkTo(categoryRoute(cat.id), () => onSelectCategory(cat.id))}

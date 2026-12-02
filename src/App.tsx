@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { PageId, ThemeMode, TextScale, UserProfile, Language } from './types';
-import { INITIAL_USER_PROFILE, TUTORIALS_DE, TUTORIALS_EN } from './data/content';
+import { INITIAL_USER_PROFILE } from './data/categories';
+import { useLessons } from './data/lessonStore';
 import { PageLoading } from './components/PageLoading';
 import { currentRoute, goTo, leaveLesson, setLanguage, setLeaveGuard, stayInLesson, useLanguage, usePendingLeave, useRoute } from './utils/router';
 import { clearProgress, loadProgress, saveProgress, type SavedProgress } from './utils/progress';
@@ -88,11 +89,14 @@ export default function App() {
   const uiLang = useLanguage();
   const lang: Language = uiLang === 'de' ? 'de' : 'en';
   // Title, description, canonical address and language versions of the open page (src/seo).
-  const updateHead = () => applyHead(headInfo(currentRoute(), uiLang, { en: TUTORIALS_EN, de: TUTORIALS_DE }, translateText));
+  // All lessons, or null for the moment they are still loading (src/data/lessonStore.ts).
+  const lessons = useLessons();
+  // Until the lessons are there, the title and description written into the page file stay.
+  const updateHead = () => { if (lessons) applyHead(headInfo(currentRoute(), uiLang, lessons, translateText)); };
   useEffect(() => {
     void setPageLanguage(uiLang).then(updateHead); // Turkish, Spanish, Croatian: once the dictionary is there
-  }, [uiLang]);
-  useEffect(updateHead, [route]);
+  }, [uiLang, lessons]);
+  useEffect(updateHead, [route, lessons]);
   const setLang = (next: UiLanguage) => setLanguage(next);
   const [soundOn, setSoundState] = useState(isSoundOn);
   const handleSoundChange = (on: boolean) => {
@@ -313,15 +317,14 @@ export default function App() {
   }, [currentPage, selectedTutorialId]);
 
   // An old or mistyped lesson link leads to the list of lessons, not to an error.
-  const tutorialExists = TUTORIALS_EN.some((t) => t.id === selectedTutorialId);
-  const selectedPractice = (lang === 'en' ? TUTORIALS_EN : TUTORIALS_DE).find(
-    (t) => t.id === selectedTutorialId && t.practice
-  );
+  const lessonsInLanguage = lessons ? lessons[lang] : [];
+  const tutorialExists = !!lessons?.en.some((t) => t.id === selectedTutorialId);
+  const selectedPractice = lessonsInLanguage.find((t) => t.id === selectedTutorialId && t.practice);
   useEffect(() => {
-    if (currentPage === 'tutorial-detail' && !tutorialExists) {
+    if (lessons && currentPage === 'tutorial-detail' && !tutorialExists) {
       goTo({ page: 'tutorials' }, { replace: true });
     }
-  }, [currentPage, tutorialExists]);
+  }, [lessons, currentPage, tutorialExists]);
 
   // Screens call this after opening a lesson, filter or search. Those already
   // changed the hash, so staying on the same page keeps the details in the link.
@@ -340,14 +343,14 @@ export default function App() {
   // Remember the step of the open lesson, so "Resume lesson" continues exactly there.
   useEffect(() => {
     if (currentPage !== 'tutorial-detail' || !tutorialExists || route.isDone) return;
-    const tutorial = TUTORIALS_EN.find((t) => t.id === selectedTutorialId);
+    const tutorial = lessons?.en.find((t) => t.id === selectedTutorialId);
     if (!tutorial) return;
     if (tutorial.practice && route.stepIndex === undefined) return; // only the introduction so far
     const stepIndex = Math.min(route.stepIndex ?? 0, tutorial.steps.length - 1);
     setTutorialSteps((prev) =>
       prev[selectedTutorialId] === stepIndex ? prev : { ...prev, [selectedTutorialId]: stepIndex }
     );
-  }, [currentPage, selectedTutorialId, tutorialExists, route.stepIndex, route.isDone]);
+  }, [lessons, currentPage, selectedTutorialId, tutorialExists, route.stepIndex, route.isDone]);
 
   // "Reset my progress": a fresh start. Theme and text size stay as they are.
   // Signed in, the account stays signed in, and its saved progress is emptied too, on every device.
@@ -412,7 +415,6 @@ export default function App() {
     goTo({ page: 'suche', query });
   };
 
-  const lessonsInLanguage = lang === 'en' ? TUTORIALS_EN : TUTORIALS_DE;
   const celebrated = lessonsInLanguage.find((t) => t.id === celebratedId);
   const nextAfterCelebrated = lessonsInLanguage.find((t) => t.id === celebrated?.nextIds?.[0]);
 
@@ -496,7 +498,7 @@ export default function App() {
           <GuidedPractice
             key={selectedTutorialId}
             tutorial={selectedPractice}
-            tutorials={lang === 'en' ? TUTORIALS_EN : TUTORIALS_DE}
+            tutorials={lessonsInLanguage}
             stepIndex={route.stepIndex}
             isDone={!!route.isDone}
             isSaved={user.savedTutorialIds.includes(selectedTutorialId)}
@@ -516,6 +518,8 @@ export default function App() {
             lang={lang}
           />
         )}
+
+        {currentPage === 'tutorial-detail' && !lessons && <PageLoading lang={lang} />}
 
         {currentPage === 'tutorial-detail' && tutorialExists && !selectedPractice && (
           <TutorialDetailScreen

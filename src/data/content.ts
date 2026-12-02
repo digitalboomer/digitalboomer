@@ -2,82 +2,20 @@ import { enrichSafetyLessons, safetyLessons } from './safetyLessons';
 import { applyGuideArt } from './guideArt';
 import { applyLearningPath } from './learningPath';
 import {
-  CategoryInfo,
   Tutorial,
   SecurityChecklistItem,
   FAQItem,
   ContrastDocItem,
-  UserProfile,
 } from '../types';
 import { IMAGES } from '../assets/images';
 import { practiceLessons } from './practiceLessons';
+// The topic cards and the guest profile live in categories.ts (they load with the first page); kept here for old imports.
+import { CATEGORIES_EN } from './categories';
+export { CATEGORIES_EN, CATEGORIES_DE, INITIAL_USER_PROFILE } from './categories';
 
 /* ==========================================================================
    ENGLISH CONTENT (DEFAULT)
    ========================================================================== */
-
-export const CATEGORIES_EN: CategoryInfo[] = [
-  {
-    id: 'messaging',
-    title: 'Messaging apps',
-    subtitle: 'WhatsApp, Signal, Telegram, iMessage and many more',
-    description: 'Choose your app and practise messages, photos and video calls on a screen that looks like it.',
-    icon: 'chat',
-    image: IMAGES.topicWhatsappPhone,
-    tutorialCount: 0,
-    highlightTopics: [],
-  },
-  {
-    id: 'social-media',
-    title: 'Social media',
-    subtitle: 'Explore social networks with confidence',
-    description: 'Choose your network and practise likes, comments, posts and messages, and how to follow or block someone.',
-    icon: 'groups',
-    image: IMAGES.topicSocialMedia,
-    tutorialCount: 2,
-    highlightTopics: ['Securing Privacy', 'Family Sharing', 'Fact-Checking News'],
-  },
-  {
-    id: 'email',
-    title: 'Email',
-    subtitle: 'Write, answer and sort your emails',
-    description: 'Choose your email service and practise writing, answering and forwarding emails, sending photos, and dealing with spam.',
-    icon: 'mail',
-    image: IMAGES.topicEmail,
-    tutorialCount: 0,
-    highlightTopics: [],
-  },
-  {
-    id: 'banking',
-    title: 'Online banking',
-    subtitle: 'Manage finances safely from home',
-    description: 'Choose your bank and practise checking your balance, transfers, standing orders and more, with made-up money.',
-    icon: 'account_balance',
-    image: IMAGES.topicBankingPhone,
-    tutorialCount: 2,
-    highlightTopics: ['Filling Out Transfers', 'Mobile Approvals (pushTAN)', 'Reviewing Statements'],
-  },
-  {
-    id: 'sicherheit',
-    title: 'Digital safety',
-    subtitle: 'Protection against scams & data theft',
-    description: 'Learn how to spot suspicious messages, create strong passwords, and browse the web calmly and securely.',
-    icon: 'shield',
-    image: IMAGES.topicSafety,
-    tutorialCount: 4,
-    highlightTopics: ['Spotting Phishing', 'Password Managers', 'Fake Stores', 'Two-Factor Protection'],
-  },
-  {
-    id: 'ki',
-    title: 'Everyday AI',
-    subtitle: 'Artificial Intelligence explained simply',
-    description: 'What is ChatGPT? How can digital assistants help with letters, recipes, or daily chores? In plain words, no jargon.',
-    icon: 'smart_toy',
-    image: IMAGES.topicAiRobot,
-    tutorialCount: 2,
-    highlightTopics: ['What is AI?', 'Drafting Everyday Texts', 'Understanding Limits'],
-  },
-];
 
 export const TUTORIALS_EN: Tutorial[] = [
   ...practiceLessons('en').filter((t) => t.categoryId === 'messaging'),
@@ -746,68 +684,6 @@ export const CONTRAST_DOCUMENTATION_EN: ContrastDocItem[] = [
    GERMAN CONTENT (AVAILABLE VIA LANGUAGE TOGGLE)
    ========================================================================== */
 
-export const CATEGORIES_DE: CategoryInfo[] = [
-  {
-    id: 'messaging',
-    title: 'Nachrichten-Apps',
-    subtitle: 'WhatsApp, Signal, Telegram, iMessage und viele mehr',
-    description: 'Wählen Sie Ihre App und üben Sie Nachrichten, Fotos und Videoanrufe an einem Bildschirm, der ihr ähnelt.',
-    icon: 'chat',
-    image: IMAGES.topicWhatsappPhone,
-    tutorialCount: 0,
-    highlightTopics: [],
-  },
-  {
-    id: 'social-media',
-    title: 'Soziale Medien',
-    subtitle: 'Soziale Netzwerke souverän nutzen',
-    description: 'Wählen Sie Ihr Netzwerk und üben Sie Gefällt mir, Kommentare, Beiträge und Nachrichten, und wie Sie jemandem folgen oder ihn blockieren.',
-    icon: 'groups',
-    image: IMAGES.topicSocialMedia,
-    tutorialCount: 2,
-    highlightTopics: ['Privatsphäre sichern', 'Familienfotos teilen', 'Nachrichten prüfen'],
-  },
-  {
-    id: 'email',
-    title: 'E-Mail',
-    subtitle: 'E-Mails schreiben, beantworten und ordnen',
-    description: 'Wählen Sie Ihren E-Mail-Dienst und üben Sie, E-Mails zu schreiben, zu beantworten und weiterzuleiten, Fotos zu senden und mit Spam umzugehen.',
-    icon: 'mail',
-    image: IMAGES.topicEmail,
-    tutorialCount: 0,
-    highlightTopics: [],
-  },
-  {
-    id: 'banking',
-    title: 'Online-Banking',
-    subtitle: 'Finanzen sicher von zu Hause verwalten',
-    description: 'Wählen Sie Ihre Bank und üben Sie Kontostand, Überweisungen, Daueraufträge und mehr, mit erfundenem Geld.',
-    icon: 'account_balance',
-    image: IMAGES.topicBankingPhone,
-    tutorialCount: 2,
-    highlightTopics: ['Überweisung ausfüllen', 'pushTAN / Freigabe', 'Kontobewegungen prüfen'],
-  },
-  {
-    id: 'sicherheit',
-    title: 'Digitale Sicherheit',
-    subtitle: 'Schutz vor Betrug & Datendiebstahl',
-    description: 'Erfahren Sie, wie Sie verdächtige Nachrichten entlarven, sichere Passwörter erstellen und gelassen im Internet surfen.',
-    icon: 'shield',
-    image: IMAGES.topicSafety,
-    tutorialCount: 4,
-    highlightTopics: ['Phishing erkennen', 'Passwort-Manager', 'Fake-Shops', '2-Faktor-Schutz'],
-  },
-  {
-    id: 'ki',
-    title: 'KI im Alltag',
-    subtitle: 'Künstliche Intelligenz einfach erklärt',
-    description: 'Was ist ChatGPT? Wie können digitale Assistenten bei Rezepten, Texten oder Briefen helfen? Ganz ohne Fachchinesisch.',
-    icon: 'smart_toy',
-    image: IMAGES.topicAiRobot,
-    tutorialCount: 2,
-    highlightTopics: ['Was ist KI?', 'Texte formulieren lassen', 'Grenzen von KI'],
-  },
-];
 
 export const TUTORIALS_DE: Tutorial[] = [
   ...practiceLessons('de').filter((t) => t.categoryId === 'messaging'),
@@ -1486,13 +1362,3 @@ export const SECURITY_CHECKLIST = SECURITY_CHECKLIST_EN;
 export const FAQS = FAQS_EN;
 export const CONTRAST_DOCUMENTATION = CONTRAST_DOCUMENTATION_EN;
 
-export const INITIAL_USER_PROFILE: UserProfile = {
-  name: '',
-  email: '',
-  isLoggedIn: false,
-  isGuest: true,
-  completedTutorialIds: [],
-  savedTutorialIds: [],
-  joinedDate: '',
-  certificateEarned: false,
-};

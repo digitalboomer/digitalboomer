@@ -2,6 +2,7 @@ import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import { isExtraLanguage, setPageLanguage } from './i18n/translate';
 import { initialLanguage } from './utils/router';
+import { loadLessons } from './data/lessonStore';
 import '@fontsource/atkinson-hyperlegible/latin-400.css';
 import '@fontsource/atkinson-hyperlegible/latin-700.css';
 // Letters such as ş, ğ, ı (Turkish) and č, ć, đ, ž (Croatian). Only downloaded when a page uses them.
@@ -31,6 +32,9 @@ if (typeof Node === 'function' && Node.prototype) {
     return originalInsertBefore.call(this, newNode, referenceNode) as T;
   };
 }
+
+// The lessons load in their own file, at the same time as the rest (see lessonStore.ts).
+void loadLessons().catch(() => undefined);
 
 // Starting in Turkish, Spanish or Croatian (chosen earlier, or the browser's language): load that
 // dictionary before the first drawing, so the page never shows English for a moment while it downloads.
